@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — File fields and custom validation
+
+- Add a native file picker with a customizable MUI button, file type hints, and single or multiple selection. Submit values are typed as `File | null` or `File[]`.
+- Show selected file names below the picker. Support removing files individually and clearing the selection with Reset.
+- Expose React Hook Form's `rules.validate` on all field types.
+- Add Playground examples for file selection and custom validation, with file metadata in the submission output.
+
 ## 0.2.0 — Typed validation errors
 
 - Add an optional `onInvalid` callback with validation errors inferred from the field config.

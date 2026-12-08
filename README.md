@@ -5,7 +5,7 @@ submission wiring. React Form Builder MUI speeds up building those forms: descri
 the fields in a typed config, and the library connects React Hook Form to Material
 UI, renders the inputs, shows validation errors, and infers submitted value types.
 
-The current package version is `0.2.0`. The API may change before `1.0`.
+The current package version is `0.3.0`. The API may change before `1.0`.
 
 [Live Playground](https://antash00.github.io/react-form-builder/) shows the working examples.
 
