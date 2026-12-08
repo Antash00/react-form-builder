@@ -77,6 +77,7 @@ export const FormBuilder = <const TConfig extends readonly ItemField[]>({
     const renderField = (field: TConfig[number]) => {
         switch (field.type) {
             case 'text':
+            case 'file':
                 return <TextFieldRenderer<FormValues> config={field} control={control} />
             case 'number':
                 return <NumberFieldRenderer<FormValues> config={field} control={control} />
@@ -99,7 +100,7 @@ export const FormBuilder = <const TConfig extends readonly ItemField[]>({
     const resetProps = resetButtonProps === false ? null : resetButtonProps
 
     return (
-        <form noValidate onSubmit={handleFormEvent}>
+        <form noValidate onSubmit={handleFormEvent} onReset={() => reset()}>
             <Stack spacing={2}>
                 {groupedFields?.map(({ group, fields }, index) => (
                     <Grid container columns={group.columns} spacing={group.gap} key={index}>
@@ -130,15 +131,7 @@ export const FormBuilder = <const TConfig extends readonly ItemField[]>({
                     {submitButtonProps?.children ?? 'Submit'}
                 </Button>
                 {resetProps !== null && (
-                    <Button
-                        variant="outlined"
-                        {...resetProps}
-                        type="reset"
-                        onClick={(event) => {
-                            resetProps?.onClick?.(event)
-                            if (!event.defaultPrevented) reset()
-                        }}
-                    >
+                    <Button variant="outlined" {...resetProps} type="reset">
                         {resetProps?.children ?? 'Reset'}
                     </Button>
                 )}

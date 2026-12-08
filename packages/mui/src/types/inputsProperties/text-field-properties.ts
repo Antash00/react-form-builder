@@ -81,13 +81,23 @@ type HtmlInputProperties = WithoutProps<
     | 'dangerouslySetInnerHTML'
 >
 
-type TextFieldSlots<TSlots extends NonNullable<TextFieldProps['slotProps']>> = {
+type FileInputProperties = WithoutProps<
+    HtmlInputProperties,
+    'multiple' | 'accept' | 'form' | 'readOnly'
+>
+
+type TextFieldSlots<
+    TSlots extends NonNullable<TextFieldProps['slotProps']>,
+    TNativeProps = HtmlInputProperties,
+    TInputKeys extends PropertyKey = never,
+    TLabelKeys extends PropertyKey = never,
+> = {
     root?: RestrictedSlot<
         TSlots['root'],
         'error' | 'required' | 'disabled' | 'children' | 'dangerouslySetInnerHTML'
     >
-    input?: RestrictedSlot<TSlots['input'], ControlledInputProps>
-    htmlInput?: HtmlInputProperties | ((ownerState: TextFieldOwnerState) => HtmlInputProperties)
+    input?: RestrictedSlot<TSlots['input'], ControlledInputProps | TInputKeys>
+    htmlInput?: TNativeProps | ((ownerState: TextFieldOwnerState) => TNativeProps)
     inputLabel?: RestrictedSlot<
         TSlots['inputLabel'],
         | 'id'
@@ -97,6 +107,7 @@ type TextFieldSlots<TSlots extends NonNullable<TextFieldProps['slotProps']>> = {
         | 'required'
         | 'disabled'
         | 'dangerouslySetInnerHTML'
+        | TLabelKeys
     >
     formHelperText?: RestrictedSlot<
         TSlots['formHelperText'],
@@ -118,3 +129,29 @@ export type TextFieldProperties =
     | (TextFieldVariantProperties<TextFieldProps<'outlined'>> & { variant?: 'outlined' })
     | (TextFieldVariantProperties<TextFieldProps<'filled'>> & { variant: 'filled' })
     | (TextFieldVariantProperties<TextFieldProps<'standard'>> & { variant: 'standard' })
+
+type FileFieldVariantProperties<TProps extends TextFieldProps> = WithoutProps<
+    Omit<TProps, 'slotProps' | 'variant'>,
+    | ControlledTextFieldProps
+    | 'type'
+    | 'multiline'
+    | 'rows'
+    | 'minRows'
+    | 'maxRows'
+    | 'autoComplete'
+    | 'placeholder'
+> & {
+    accept?: string
+    buttonLabel?: string
+    slotProps?: TextFieldSlots<
+        NonNullable<TProps['slotProps']>,
+        FileInputProperties,
+        'multiple' | 'accept' | 'notched' | 'readOnly',
+        'shrink'
+    >
+}
+
+export type FileFieldProperties =
+    | (FileFieldVariantProperties<TextFieldProps<'outlined'>> & { variant?: 'outlined' })
+    | (FileFieldVariantProperties<TextFieldProps<'filled'>> & { variant: 'filled' })
+    | (FileFieldVariantProperties<TextFieldProps<'standard'>> & { variant: 'standard' })

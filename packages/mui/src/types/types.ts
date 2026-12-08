@@ -8,6 +8,7 @@ import type {
     SelectProps,
 } from '@mui/material'
 import type { CheckboxFieldProperties, TextFieldProperties } from './inputsProperties/index.js'
+import type { FileFieldProperties } from './inputsProperties/text-field-properties.js'
 
 type WithoutProps<TProps, TKeys extends PropertyKey> = TProps extends unknown
     ? Omit<TProps, TKeys> & { [TKey in TKeys]?: never }
@@ -36,7 +37,7 @@ export type TextFieldConfig<TAccessor extends string = string> = BaseFieldConfig
     'text'
 > & {
     properties?: TextFieldProperties
-    rules?: Pick<RegisterOptions, 'required' | 'minLength' | 'maxLength' | 'pattern'>
+    rules?: Pick<RegisterOptions, 'required' | 'minLength' | 'maxLength' | 'pattern' | 'validate'>
 }
 
 export type NumberFieldConfig<TAccessor extends string = string> = BaseFieldConfig<
@@ -44,15 +45,25 @@ export type NumberFieldConfig<TAccessor extends string = string> = BaseFieldConf
     'number'
 > & {
     properties?: NumberFieldProperties
-    rules?: Pick<RegisterOptions, 'required' | 'min' | 'max'>
+    rules?: Pick<RegisterOptions, 'required' | 'min' | 'max' | 'validate'>
 }
+
+export type FileFieldConfig<TAccessor extends string = string> = BaseFieldConfig<
+    TAccessor,
+    'file'
+> & {
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
+} & (
+        | { properties: FileFieldProperties & { multiple: true } }
+        | { properties?: FileFieldProperties & { multiple?: false } }
+    )
 
 export type CheckboxFieldConfig<TAccessor extends string = string> = BaseFieldConfig<
     TAccessor,
     'checkbox'
 > & {
     properties?: CheckboxFieldProperties
-    rules?: Pick<RegisterOptions, 'required'>
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
 }
 
 type ControlledCheckboxGroupProps =
@@ -70,7 +81,7 @@ export type CheckboxGroupFieldConfig<
         getItemLabel: (item: TItem) => ReactNode
         getItemKey: (item: TItem) => string | number
     }
-    rules?: Pick<RegisterOptions, 'required'>
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
 }
 
 type ControlledRadioGroupProps =
@@ -98,7 +109,7 @@ export type RadioGroupFieldConfig<
         getItemLabel: (item: TItem) => ReactNode
         getItemKey: (item: TItem) => string | number
     }
-    rules?: Pick<RegisterOptions, 'required'>
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
 }
 
 type ControlledSelectProps =
@@ -142,7 +153,7 @@ export type SelectFieldConfig<TItem = unknown, TAccessor extends string = string
     TAccessor,
     'select'
 > & {
-    rules?: Pick<RegisterOptions, 'required'>
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
 } & (
         | { properties: SelectFieldProperties<TItem> & { multiple: true } }
         | { properties: SelectFieldProperties<TItem> & { multiple?: false } }
@@ -174,7 +185,7 @@ export type AutocompleteFieldConfig<
     TItem = unknown,
     TAccessor extends string = string,
 > = BaseFieldConfig<TAccessor, 'autocomplete'> & {
-    rules?: Pick<RegisterOptions, 'required'>
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
 } & (
         | { properties: AutocompleteFieldProperties<TItem> & { multiple: true } }
         | { properties: AutocompleteFieldProperties<TItem> & { multiple?: false } }
@@ -211,12 +222,13 @@ type AnyAutocompleteField<TAccessor extends string> = BaseFieldConfig<TAccessor,
         isOptionEqualToValue?(option: unknown, value: unknown): boolean
         groupBy?(option: unknown): string
     }
-    rules?: Pick<RegisterOptions, 'required'>
+    rules?: Pick<RegisterOptions, 'required' | 'validate'>
 }
 
 export type ItemField<TAccessor extends string = string> =
     | TextFieldConfig<TAccessor>
     | NumberFieldConfig<TAccessor>
+    | FileFieldConfig<TAccessor>
     | CheckboxFieldConfig<TAccessor>
     | AnyCheckboxGroupField<TAccessor>
     | AnyRadioGroupField<TAccessor>

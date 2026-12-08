@@ -36,6 +36,9 @@ export function buildInitialValues<TConfig extends readonly ItemField[]>(
             case 'number':
                 initialValues[field.accessor] = typeof value === 'number' ? value : null
                 break
+            case 'file':
+                initialValues[field.accessor] = field.properties?.multiple ? [] : null
+                break
             case 'checkbox':
                 initialValues[field.accessor] = typeof value === 'boolean' ? value : false
                 break

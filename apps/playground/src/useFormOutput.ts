@@ -1,5 +1,11 @@
 import { useState } from 'react'
 
+function fileMetadata(_key: string, value: unknown) {
+    if (!(value instanceof File)) return value
+    const { name, size, type, lastModified } = value
+    return { name, size, type, lastModified }
+}
+
 export function useFormOutput() {
     const [output, setOutput] = useState<{
         values?: string
@@ -11,8 +17,8 @@ export function useFormOutput() {
         clearOutput: () => setOutput(null),
         onSubmit(values: unknown, result: unknown) {
             setOutput({
-                values: JSON.stringify(values, null, 2),
-                result: JSON.stringify(result, null, 2),
+                values: JSON.stringify(values, fileMetadata, 2),
+                result: JSON.stringify(result, fileMetadata, 2),
             })
         },
         onInvalid(errors: unknown) {

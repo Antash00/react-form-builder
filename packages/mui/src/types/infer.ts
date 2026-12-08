@@ -11,6 +11,7 @@ type InferSelectionValue<TField, TItem> = TField extends {
 export type InferFieldValue<TField extends ItemField> =
     | (TField extends { type: 'text' } ? string : never)
     | (TField extends { type: 'number' } ? number | null : never)
+    | (TField extends { type: 'file' } ? InferSelectionValue<TField, File> : never)
     | (TField extends { type: 'checkbox' } ? boolean : never)
     | (TField extends { type: 'checkboxGroup'; properties: { items: readonly (infer TItem)[] } }
           ? TItem[]

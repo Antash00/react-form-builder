@@ -114,6 +114,17 @@ const config = defineConfig([
             getOptionLabel: (role: Role) => role.name,
         },
     },
+    {
+        accessor: 'attachments',
+        type: 'file',
+        properties: {
+            label: 'Attachments',
+            buttonLabel: 'Choose attachments',
+            multiple: true,
+            accept: '.pdf,.docx',
+            fullWidth: true,
+        },
+    },
 ])
 
 const groups = [

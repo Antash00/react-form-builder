@@ -30,6 +30,7 @@ const markup = renderToString(
         config: [
             { accessor: 'name', type: 'text', properties: { label: 'Name' } },
             { accessor: 'count', type: 'number', properties: { label: 'Count' } },
+            { accessor: 'attachments', type: 'file', properties: { label: 'Attachments' } },
             { accessor: 'active', type: 'checkbox', properties: { label: 'Active' } },
             {
                 accessor: 'roles',
@@ -63,6 +64,7 @@ const markup = renderToString(
 for (const label of [
     'Name',
     'Count',
+    'Attachments',
     'Active',
     'Checkbox roles',
     'Radio role',

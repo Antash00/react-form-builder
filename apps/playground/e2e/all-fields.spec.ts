@@ -50,7 +50,7 @@ test('grouped fields use one column on mobile and two columns on desktop', async
     expect(resetBox!.x).toBeGreaterThan(submitBox!.x + submitBox!.width)
 })
 
-test('all-fields page exercises every supported field type', async ({ page }) => {
+test('all-fields page validates and submits the editable record', async ({ page }) => {
     await page.goto('/')
     await page.evaluate(() => Object.assign(window, { __routeMarker: true }))
     const navigation = page.getByRole('navigation', { name: 'Playground pages' })
@@ -113,6 +113,12 @@ test('all-fields page exercises every supported field type', async ({ page }) =>
     await page.getByRole('option', { name: 'Reviewer' }).click()
     await allFields.getByRole('combobox', { name: 'Roles (multiple autocomplete)' }).fill('Pub')
     await page.getByRole('option', { name: 'Publisher' }).click()
+    const attachments = allFields.getByLabel('Attachments')
+    await attachments.setInputFiles({
+        name: 'report.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('pdf'),
+    })
     await submit.click()
 
     const submitted = JSON.parse(
@@ -133,5 +139,15 @@ test('all-fields page exercises every supported field type', async ({ page }) =>
         ],
         searchRole: { id: 1, name: 'Reviewer' },
         searchRoles: [{ id: 2, name: 'Publisher' }],
+        attachments: [
+            {
+                name: 'report.pdf',
+                size: 3,
+                type: 'application/pdf',
+                lastModified: expect.any(Number),
+            },
+        ],
     })
+    await allFields.getByRole('button', { name: 'Reset' }).click()
+    await expect(attachments).toHaveValue('')
 })

@@ -4,6 +4,8 @@ import { AsyncOptionsForm } from '../examples/AsyncOptionsForm'
 import { SelectCasesForm } from '../examples/SelectCasesForm'
 import { AllFieldsForm } from '../examples/AllFieldsForm'
 import { BasicForm } from '../examples/BasicForm'
+import { CustomValidationForm } from '../examples/CustomValidationForm'
+import { FileInputForm } from '../examples/FileInputForm'
 
 export const categories = [
     {
@@ -21,7 +23,7 @@ export const categories = [
                 path: '/all-fields',
                 title: 'All fields',
                 description: 'Try every field type in a single editable record.',
-                detail: 'Compare grouped inputs, numeric defaults, radio buttons and autocomplete. Reset restores the original record.',
+                detail: 'Select files under Attachments and submit to see their metadata. Reset restores the original record and clears the files.',
                 component: AllFieldsForm,
                 file: 'AllFieldsForm',
             },
@@ -30,6 +32,22 @@ export const categories = [
     {
         title: 'Common use cases',
         examples: [
+            {
+                path: '/file-input',
+                title: 'File input',
+                description: 'Choose a cover image and attach up to five documents.',
+                detail: 'Submit to inspect file metadata. Use Reset to clear both selections.',
+                component: FileInputForm,
+                file: 'FileInputForm',
+            },
+            {
+                path: '/custom-validation',
+                title: 'Custom validation',
+                description: 'Validate a project name, seat count and reviewer.',
+                detail: 'Try a name made of spaces, a fractional seat count, or the external reviewer Sam Rivera. Correct the errors to submit.',
+                component: CustomValidationForm,
+                file: 'CustomValidationForm',
+            },
             {
                 path: '/select-cases',
                 title: 'Select cases',

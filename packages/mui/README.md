@@ -59,6 +59,7 @@ application. The same applies to React 18.2.0 with `react-is@18.2.0`.
 | --------------- | ---------------- | --------------------------------------------------- |
 | `text`          | MUI TextField    | `string`                                            |
 | `number`        | MUI TextField    | `number \| null` (`null` when empty)                |
+| `file`          | MUI TextField    | `File \| null` or `File[]` with `multiple: true`    |
 | `checkbox`      | MUI Checkbox     | `boolean`                                           |
 | `checkboxGroup` | MUI checkboxes   | `TItem[]`                                           |
 | `radioGroup`    | MUI RadioGroup   | `TItem \| null`                                     |
@@ -205,6 +206,61 @@ rendered after the groups in their config order.
 The current package provides the standalone `FormBuilder`. Complex forms can use
 React Hook Form and JSX directly. Rendering configured fields inside an existing
 form context is planned for a later API.
+
+## Custom validation
+
+Use `rules.validate` for checks beyond the field's standard rules. React Hook
+Form accepts a function or an object of named functions. Return `true` to pass
+or a string to show an error. An async validator can resolve to either value.
+
+```tsx
+const config = defineConfig([
+    {
+        accessor: 'quantity',
+        type: 'number',
+        properties: { label: 'Quantity' },
+        rules: {
+            required: 'Enter a quantity',
+            min: { value: 1, message: 'Enter at least one' },
+            validate: {
+                whole: (value: number | null) => Number.isInteger(value) || 'Use a whole number',
+            },
+        },
+    },
+])
+```
+
+`rules.validate` uses React Hook Form's standard
+`RegisterOptions['validate']` contract, including its default `any` field value.
+React Hook Form passes the current form values as the second argument. You can
+annotate either argument and are responsible for matching the values supplied
+at runtime.
+
+A failed submission displays the field error and calls `onInvalid`. Submit
+stays disabled while submission is in progress, including any asynchronous
+validation run as part of that submission.
+
+## File input
+
+Use `type: 'file'` with MUI TextField properties such as `label`, `variant`, `helperText` and `fullWidth`. Set `multiple` and `accept` directly in `properties`.
+The picker appears as a MUI button. Set `properties.buttonLabel` to customize its text. It defaults to “Choose file” or “Choose files” based on `multiple`.
+Selected files appear below the button. Use the trash icon next to a file to remove it from the selection.
+
+```tsx
+{
+    accessor: 'attachments',
+    type: 'file',
+    properties: { label: 'Attachments', multiple: true, accept: '.pdf,.docx' },
+    rules: {
+        required: 'Attach documents',
+        validate: (files: File[]) => files.length <= 5 || 'Select up to five files',
+    },
+}
+```
+
+Single selection yields `File | null`. With `multiple: true`, the value is `File[]`, initially empty. The submit callback receives the original browser `File` objects. Reset clears the picker and the form value. Non-empty file entries in `defaultValues` are ignored because the browser cannot prefill the native picker.
+
+`accept` is a picker hint. Use `rules.validate` for client-side file checks. The application handles uploads, server-side validation and any previously uploaded files.
 
 ## Async options
 

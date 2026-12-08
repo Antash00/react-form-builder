@@ -53,6 +53,7 @@ Maintainer instructions for npm publication are in [docs/releasing.md](docs/rele
 | --------------- | ---------------- | --------------------------------------------------- |
 | `text`          | MUI TextField    | `string`                                            |
 | `number`        | MUI TextField    | `number \| null` (`null` when empty)                |
+| `file`          | MUI TextField    | `File \| null` or `File[]` with `multiple: true`    |
 | `checkbox`      | MUI Checkbox     | `boolean`                                           |
 | `checkboxGroup` | MUI checkboxes   | `TItem[]`                                           |
 | `radioGroup`    | MUI RadioGroup   | `TItem \| null`                                     |
@@ -179,6 +180,55 @@ rendered after the groups in their config order.
 The current package provides the standalone `FormBuilder`. Complex forms can use
 React Hook Form and JSX directly. Rendering configured fields inside an existing
 form context is planned for a later API.
+
+## Custom validation
+
+Every field supports `rules.validate`. Pass a function or an object of named
+functions. Return `true` to accept the value or an error message to reject it.
+Validators can return a promise, and validation errors appear in the field and
+reach `onInvalid` on a failed submission.
+
+```tsx
+const config = defineConfig([
+    {
+        accessor: 'quantity',
+        type: 'number',
+        properties: { label: 'Quantity' },
+        rules: {
+            required: 'Enter a quantity',
+            validate: (value: number | null) => Number.isInteger(value) || 'Use a whole number',
+        },
+    },
+])
+```
+
+The library uses React Hook Form's standard `RegisterOptions['validate']`
+contract. You can annotate the validator arguments yourself. Match those
+annotations to the field and form values the validator receives.
+[Package guide](packages/mui/README.md#custom-validation) ·
+[CustomValidationForm.tsx](apps/playground/src/examples/CustomValidationForm.tsx)
+
+## File input
+
+Use `type: 'file'` to add a native file picker. Set `properties.accept` to filter the picker and `properties.multiple: true` to select several files.
+The picker appears as a MUI button. Set `properties.buttonLabel` to customize its text. It defaults to “Choose file” or “Choose files” based on `multiple`.
+Selected files appear below the button. Use the trash icon next to a file to remove it from the selection.
+
+```tsx
+{
+    accessor: 'attachments',
+    type: 'file',
+    properties: { label: 'Attachments', multiple: true, accept: '.pdf,.docx' },
+    rules: {
+        required: 'Attach documents',
+        validate: (files: File[]) => files.length <= 5 || 'Select up to five files',
+    },
+}
+```
+
+The submit callback receives browser `File` objects. An empty single field is `null`, and an empty multiple field is `[]`. Reset clears both the selection and the form value. Non-empty file entries in `defaultValues` are ignored because the browser cannot prefill the native picker.
+
+`accept` is a picker hint. Use `rules.validate` for client-side file checks. The application handles uploads, server-side validation and any previously uploaded files.
 
 ## Async options
 

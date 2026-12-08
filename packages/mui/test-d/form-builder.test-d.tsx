@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import type { DefaultValues, FieldErrors } from 'react-hook-form'
+import type { DefaultValues, FieldErrors, RegisterOptions } from 'react-hook-form'
 import { expectAssignable, expectNotAssignable, expectType } from 'tsd'
 import {
     defineConfig,
@@ -9,6 +9,7 @@ import {
     type RadioGroupFieldConfig,
     type InferFormValues,
     type NumberFieldConfig,
+    type FileFieldConfig,
     type SelectFieldConfig,
     type AutocompleteFieldConfig,
     type TextFieldConfig,
@@ -707,3 +708,113 @@ for (const buttonProps of [{ href: '/next' }, { component: 'span' }, { form: 'ex
         />,
     )
 }
+
+type RhfValidate = RegisterOptions['validate']
+declare const validators: [
+    NonNullable<TextFieldConfig['rules']>['validate'],
+    NonNullable<NumberFieldConfig['rules']>['validate'],
+    NonNullable<CheckboxFieldConfig['rules']>['validate'],
+    NonNullable<CheckboxGroupFieldConfig<Role>['rules']>['validate'],
+    NonNullable<RadioGroupFieldConfig<Role>['rules']>['validate'],
+    NonNullable<SelectFieldConfig<Role>['rules']>['validate'],
+    NonNullable<AutocompleteFieldConfig<Role>['rules']>['validate'],
+]
+expectType<
+    [RhfValidate, RhfValidate, RhfValidate, RhfValidate, RhfValidate, RhfValidate, RhfValidate]
+>(validators)
+
+const fileConfig = defineConfig([
+    { accessor: 'single', type: 'file' },
+    {
+        accessor: 'explicitSingle',
+        type: 'file',
+        properties: {
+            multiple: false,
+            variant: 'standard',
+            slotProps: { input: { disableUnderline: true } },
+        },
+    },
+    {
+        accessor: 'multiple',
+        type: 'file',
+        properties: {
+            label: 'Documents',
+            buttonLabel: 'Browse documents',
+            variant: 'filled',
+            fullWidth: true,
+            multiple: true,
+            accept: '.pdf,.docx',
+            slotProps: {
+                input: { disableUnderline: true },
+                htmlInput: (state) => ({ 'data-variant': state.variant }),
+                inputLabel: { sx: { fontWeight: 600 } },
+            },
+        },
+        rules: { required: true, validate: (files: File[]) => files.length <= 5 },
+    },
+])
+expectType<JSX.Element>(
+    <FormBuilder
+        config={fileConfig}
+        onSubmit={(values, result) => {
+            expectType<File | null>(values.single)
+            expectType<File | null>(values.explicitSingle)
+            expectType<File[]>(values.multiple)
+            expectType<File[]>(result.multiple.value)
+        }}
+    />,
+)
+expectNotAssignable<FileFieldConfig['properties']>({ multiline: true })
+expectNotAssignable<FileFieldConfig['properties']>({ rows: 3 })
+expectNotAssignable<FileFieldConfig['properties']>({ type: 'text' })
+expectNotAssignable<FileFieldConfig['properties']>({ value: '' })
+expectNotAssignable<FileFieldConfig['properties']>({ defaultValue: '' })
+expectNotAssignable<FileFieldConfig['properties']>({
+    variant: 'outlined',
+    slotProps: { input: { disableUnderline: true } },
+})
+expectNotAssignable<FileFieldConfig['properties']>({
+    slotProps: { htmlInput: { multiple: true } },
+})
+expectNotAssignable<FileFieldConfig['properties']>({
+    multiple: true,
+    slotProps: { htmlInput: () => ({ multiple: false, 'data-test': 'files' }) },
+})
+expectNotAssignable<FileFieldConfig['properties']>({
+    slotProps: { input: { inputProps: { multiple: true } } },
+})
+expectNotAssignable<FileFieldConfig['properties']>({
+    slotProps: { htmlInput: { accept: '.pdf' } },
+})
+
+const customValidation = defineConfig([
+    {
+        accessor: 'quantity',
+        type: 'number',
+        rules: { validate: (value: number | null) => value === null || Number.isInteger(value) },
+    },
+])
+expectType<JSX.Element>(
+    <FormBuilder
+        config={customValidation}
+        onSubmit={(values) => expectType<number | null>(values.quantity)}
+    />,
+)
+
+expectType<JSX.Element>(
+    <FormBuilder
+        config={[
+            {
+                accessor: 'role',
+                type: 'autocomplete',
+                properties: {
+                    label: 'Role',
+                    options: roles,
+                    getOptionLabel: (option: Role) => option.name,
+                },
+                rules: { validate: { available: async (value: Role | null) => value !== null } },
+            },
+        ]}
+        onSubmit={(values) => expectType<Role | null>(values.role)}
+    />,
+)

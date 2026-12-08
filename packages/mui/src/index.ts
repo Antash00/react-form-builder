@@ -4,6 +4,7 @@ export { FormBuilder } from './form-builder/index.js'
 export type {
     TextFieldConfig,
     NumberFieldConfig,
+    FileFieldConfig,
     CheckboxFieldConfig,
     CheckboxGroupFieldConfig,
     RadioGroupFieldConfig,
