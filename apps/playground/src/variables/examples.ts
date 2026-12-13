@@ -6,6 +6,7 @@ import { AllFieldsForm } from '../examples/AllFieldsForm'
 import { BasicForm } from '../examples/BasicForm'
 import { CustomValidationForm } from '../examples/CustomValidationForm'
 import { FileInputForm } from '../examples/FileInputForm'
+import { DateTimeForm } from '../examples/DateTimeForm'
 
 export const categories = [
     {
@@ -47,6 +48,15 @@ export const categories = [
                 detail: 'Try a name made of spaces, a fractional seat count, or the external reviewer Sam Rivera. Correct the errors to submit.',
                 component: CustomValidationForm,
                 file: 'CustomValidationForm',
+            },
+            {
+                path: '/date-time',
+                title: 'Date and time',
+                description:
+                    'Schedule an arrival, start time and appointment using browser controls.',
+                detail: 'Clear the arrival date to see required validation. Submit to inspect the string values and use Reset to restore the schedule.',
+                component: DateTimeForm,
+                file: 'DateTimeForm',
             },
             {
                 path: '/select-cases',

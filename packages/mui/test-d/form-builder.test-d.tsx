@@ -4,9 +4,13 @@ import { expectAssignable, expectNotAssignable, expectType } from 'tsd'
 import {
     defineConfig,
     FormBuilder,
+    type DateFieldConfig,
+    type TimeFieldConfig,
+    type DateTimeFieldConfig,
     type CheckboxFieldConfig,
     type CheckboxGroupFieldConfig,
     type RadioGroupFieldConfig,
+    type InferFieldValue,
     type InferFormValues,
     type NumberFieldConfig,
     type FileFieldConfig,
@@ -53,6 +57,51 @@ expectType<JSX.Element>(
 )
 
 expectNotAssignable<DefaultValues<InferFormValues<typeof config>>>({ name: 42 })
+
+const dateTimeConfig = defineConfig([
+    { accessor: 'date', type: 'date' },
+    { accessor: 'time', type: 'time', properties: { slotProps: { htmlInput: { step: 60 } } } },
+    { accessor: 'appointment', type: 'dateTime' },
+])
+expectAssignable<DateFieldConfig<'date'>>(dateTimeConfig[0])
+expectAssignable<TimeFieldConfig<'time'>>(dateTimeConfig[1])
+expectAssignable<DateTimeFieldConfig<'appointment'>>(dateTimeConfig[2])
+declare const nativeDateTimeValue: InferFieldValue<(typeof dateTimeConfig)[number]>
+expectType<string>(nativeDateTimeValue)
+type DateTimeValues = InferFormValues<typeof dateTimeConfig>
+declare const dateTimeValues: DateTimeValues
+expectType<{ date: string; time: string; appointment: string }>(dateTimeValues)
+expectNotAssignable<Partial<DateTimeValues>>({ date: new Date() })
+expectNotAssignable<Partial<DateTimeValues>>({ time: null })
+expectType<JSX.Element>(
+    <FormBuilder
+        config={dateTimeConfig}
+        defaultValues={{ date: '2030-05-14', time: '09:30', appointment: '2030-05-14T14:00' }}
+        onSubmit={(submitted, result) => {
+            expectType<DateTimeValues>(submitted)
+            expectType<{
+                date: { type: 'date'; value: string }
+                time: { type: 'time'; value: string }
+                appointment: { type: 'dateTime'; value: string }
+            }>(result)
+        }}
+    />,
+)
+
+type DateProperties = NonNullable<DateFieldConfig['properties']>
+expectNotAssignable<DateProperties>({ type: 'date' })
+expectNotAssignable<DateProperties>({ multiline: true })
+expectNotAssignable<DateProperties>({ rows: 2 })
+expectNotAssignable<DateProperties>({ minRows: 2 })
+expectNotAssignable<DateProperties>({ maxRows: 2 })
+expectNotAssignable<DateProperties>({ slotProps: { htmlInput: { type: 'text' } } })
+expectNotAssignable<DateProperties>({ slotProps: { htmlInput: () => ({ rows: 2 }) } })
+expectNotAssignable<DateProperties>({ slotProps: { input: { multiline: true } } })
+expectNotAssignable<NonNullable<TextFieldConfig['properties']>>({ type: 'date' })
+expectNotAssignable<NonNullable<TextFieldConfig['properties']>>({ type: 'time' })
+expectNotAssignable<NonNullable<TextFieldConfig['properties']>>({ type: 'datetime-local' })
+// @ts-expect-error The dateTime field always renders a native datetime-local input.
+defineConfig([{ accessor: 'when', type: 'dateTime', properties: { type: 'text' } }])
 
 expectType<JSX.Element>(
     <FormBuilder

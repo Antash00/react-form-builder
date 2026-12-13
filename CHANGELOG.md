@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — Native date and time fields
+
+- Add `date`, `time`, and `dateTime` fields that use native HTML controls through MUI TextField.
+- Submit date and time values as strings, with `''` for empty fields. The second argument to `onSubmit` preserves each field's configured type.
+- Document the expected `defaultValues` formats and add a Playground example with validation, Submit, and Reset.
+
 ## 0.3.0 — File fields and custom validation
 
 - Add a native file picker with a customizable MUI button, file type hints, and single or multiple selection. Submit values are typed as `File | null` or `File[]`.

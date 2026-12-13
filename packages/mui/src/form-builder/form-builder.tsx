@@ -77,6 +77,9 @@ export const FormBuilder = <const TConfig extends readonly ItemField[]>({
     const renderField = (field: TConfig[number]) => {
         switch (field.type) {
             case 'text':
+            case 'date':
+            case 'time':
+            case 'dateTime':
             case 'file':
                 return <TextFieldRenderer<FormValues> config={field} control={control} />
             case 'number':

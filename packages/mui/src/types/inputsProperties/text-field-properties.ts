@@ -116,12 +116,12 @@ type TextFieldSlots<
     select?: never
 }
 
-type TextFieldVariantProperties<TProps extends TextFieldProps> = WithoutProps<
-    Omit<TProps, 'type' | 'slotProps' | 'variant'>,
-    ControlledTextFieldProps
-> & {
+type TextFieldVariantProperties<
+    TProps extends TextFieldProps,
+    TNativeProps = HtmlInputProperties,
+> = WithoutProps<Omit<TProps, 'type' | 'slotProps' | 'variant'>, ControlledTextFieldProps> & {
     type?: TextInputType
-    slotProps?: TextFieldSlots<NonNullable<TProps['slotProps']>>
+    slotProps?: TextFieldSlots<NonNullable<TProps['slotProps']>, TNativeProps>
 }
 
 // MUI defaults to outlined. Keep the slot props tied to the actual variant.
@@ -129,6 +129,16 @@ export type TextFieldProperties =
     | (TextFieldVariantProperties<TextFieldProps<'outlined'>> & { variant?: 'outlined' })
     | (TextFieldVariantProperties<TextFieldProps<'filled'>> & { variant: 'filled' })
     | (TextFieldVariantProperties<TextFieldProps<'standard'>> & { variant: 'standard' })
+
+type NativeDateTimeVariantProperties<TProps extends TextFieldProps> = WithoutProps<
+    TextFieldVariantProperties<TProps, WithoutProps<HtmlInputProperties, 'cols' | 'rows' | 'wrap'>>,
+    'type' | 'multiline' | 'rows' | 'minRows' | 'maxRows'
+>
+
+export type NativeDateTimeFieldProperties =
+    | (NativeDateTimeVariantProperties<TextFieldProps<'outlined'>> & { variant?: 'outlined' })
+    | (NativeDateTimeVariantProperties<TextFieldProps<'filled'>> & { variant: 'filled' })
+    | (NativeDateTimeVariantProperties<TextFieldProps<'standard'>> & { variant: 'standard' })
 
 type FileFieldVariantProperties<TProps extends TextFieldProps> = WithoutProps<
     Omit<TProps, 'slotProps' | 'variant'>,

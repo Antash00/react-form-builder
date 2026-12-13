@@ -76,6 +76,7 @@ test('customizes action buttons while keeping submit and reset behavior', async 
 test('disabled basic fields skip required validation and keep their initial values', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
+    const validateTime = vi.fn(() => 'Choose a time')
     const config = defineConfig([
         {
             accessor: 'name',
@@ -95,22 +96,82 @@ test('disabled basic fields skip required validation and keep their initial valu
             properties: { label: 'Confirmed', disabled: true },
             rules: { required: 'Confirm' },
         },
+        {
+            accessor: 'time',
+            type: 'time',
+            properties: {
+                label: 'Start time',
+                disabled: true,
+                slotProps: {
+                    inputLabel: (state) => ({
+                        className: state.disabled ? 'disabled-time-label' : undefined,
+                    }),
+                },
+            },
+            rules: { required: 'Enter a time', validate: validateTime },
+        },
     ])
     render(<FormBuilder config={config} onSubmit={onSubmit} />)
 
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()
     expect(screen.getByRole('spinbutton', { name: 'Amount' })).toBeDisabled()
     expect(screen.getByRole('checkbox', { name: /Confirmed/ })).toBeDisabled()
+    const time = screen.getByLabelText(/Start time/)
+    expect(time).toBeDisabled()
+    expect(screen.getByText('Start time', { selector: 'label' })).toHaveClass('disabled-time-label')
+    expect(time.parentElement?.querySelector('legend')).toHaveStyle({ maxWidth: '100%' })
     await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(validateTime).not.toHaveBeenCalled()
     expect(onSubmit).toHaveBeenCalledWith(
-        { name: '', amount: null, confirmed: false },
+        { name: '', amount: null, confirmed: false, time: '' },
         {
             name: { type: 'text', value: '' },
             amount: { type: 'number', value: null },
             confirmed: { type: 'checkbox', value: false },
+            time: { type: 'time', value: '' },
         },
     )
 })
+
+test.each([
+    ['date', '2030-02-30', '2030-05-14'],
+    ['time', '25:00', '09:30'],
+    ['dateTime', '2030-05-14T14:00Z', '2030-05-14T14:00'],
+] as const)(
+    'treats an invalid %s default as empty for required validation and reset',
+    async (type, invalid, valid) => {
+        const user = userEvent.setup()
+        const onSubmit = vi.fn()
+        const config = defineConfig([
+            {
+                accessor: 'when',
+                type,
+                properties: { label: 'Scheduled value' },
+                rules: { required: 'Enter a value' },
+            },
+        ])
+        render(
+            <FormBuilder config={config} defaultValues={{ when: invalid }} onSubmit={onSubmit} />,
+        )
+
+        const input = screen.getByLabelText(/Scheduled value/)
+        const submit = screen.getByRole('button', { name: 'Submit' })
+        expect(input).toHaveValue('')
+        await user.click(submit)
+        expect(await screen.findByText('Enter a value')).toBeVisible()
+        expect(onSubmit).not.toHaveBeenCalled()
+
+        fireEvent.change(input, { target: { value: valid } })
+        await user.click(submit)
+        expect(onSubmit).toHaveBeenCalledWith({ when: valid }, { when: { type, value: valid } })
+
+        await user.click(screen.getByRole('button', { name: 'Reset' }))
+        expect(input).toHaveValue('')
+        await user.click(submit)
+        expect(await screen.findByText('Enter a value')).toBeVisible()
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+    },
+)
 
 test('fields with separate helper text derive its id from the configured id', () => {
     const items = [{ id: 1, name: 'Editor' }]

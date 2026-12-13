@@ -1,5 +1,6 @@
 import type { DefaultValues } from 'react-hook-form'
 import type { InferFormValues, ItemField } from '../types/index.js'
+import { normalizeNativeDateTimeDefault } from '../fields/text/native-date-time.js'
 
 function matchSelectedItems<TItem>(
     items: readonly TItem[],
@@ -32,6 +33,11 @@ export function buildInitialValues<TConfig extends readonly ItemField[]>(
         switch (field.type) {
             case 'text':
                 initialValues[field.accessor] = typeof value === 'string' ? value : ''
+                break
+            case 'date':
+            case 'time':
+            case 'dateTime':
+                initialValues[field.accessor] = normalizeNativeDateTimeDefault(field.type, value)
                 break
             case 'number':
                 initialValues[field.accessor] = typeof value === 'number' ? value : null

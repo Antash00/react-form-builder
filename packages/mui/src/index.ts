@@ -1,8 +1,11 @@
-export const VERSION = '0.3.0'
+export const VERSION = '0.4.0'
 export { FormBuilder } from './form-builder/index.js'
 
 export type {
     TextFieldConfig,
+    DateFieldConfig,
+    TimeFieldConfig,
+    DateTimeFieldConfig,
     NumberFieldConfig,
     FileFieldConfig,
     CheckboxFieldConfig,

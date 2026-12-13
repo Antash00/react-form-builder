@@ -8,7 +8,10 @@ import type {
     SelectProps,
 } from '@mui/material'
 import type { CheckboxFieldProperties, TextFieldProperties } from './inputsProperties/index.js'
-import type { FileFieldProperties } from './inputsProperties/text-field-properties.js'
+import type {
+    FileFieldProperties,
+    NativeDateTimeFieldProperties,
+} from './inputsProperties/text-field-properties.js'
 
 type WithoutProps<TProps, TKeys extends PropertyKey> = TProps extends unknown
     ? Omit<TProps, TKeys> & { [TKey in TKeys]?: never }
@@ -39,6 +42,27 @@ export type TextFieldConfig<TAccessor extends string = string> = BaseFieldConfig
     properties?: TextFieldProperties
     rules?: Pick<RegisterOptions, 'required' | 'minLength' | 'maxLength' | 'pattern' | 'validate'>
 }
+
+type NativeDateTimeFieldConfig<
+    TAccessor extends string,
+    TType extends 'date' | 'time' | 'dateTime',
+> = BaseFieldConfig<TAccessor, TType> &
+    Pick<TextFieldConfig, 'rules'> & {
+        properties?: NativeDateTimeFieldProperties
+    }
+
+export type DateFieldConfig<TAccessor extends string = string> = NativeDateTimeFieldConfig<
+    TAccessor,
+    'date'
+>
+export type TimeFieldConfig<TAccessor extends string = string> = NativeDateTimeFieldConfig<
+    TAccessor,
+    'time'
+>
+export type DateTimeFieldConfig<TAccessor extends string = string> = NativeDateTimeFieldConfig<
+    TAccessor,
+    'dateTime'
+>
 
 export type NumberFieldConfig<TAccessor extends string = string> = BaseFieldConfig<
     TAccessor,
@@ -227,6 +251,9 @@ type AnyAutocompleteField<TAccessor extends string> = BaseFieldConfig<TAccessor,
 
 export type ItemField<TAccessor extends string = string> =
     | TextFieldConfig<TAccessor>
+    | DateFieldConfig<TAccessor>
+    | TimeFieldConfig<TAccessor>
+    | DateTimeFieldConfig<TAccessor>
     | NumberFieldConfig<TAccessor>
     | FileFieldConfig<TAccessor>
     | CheckboxFieldConfig<TAccessor>

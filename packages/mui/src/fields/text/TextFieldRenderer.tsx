@@ -9,16 +9,25 @@ import {
     outlinedInputClasses,
     SvgIcon,
     TextField,
+    type TextFieldOwnerState,
     type TextFieldProps,
     Typography,
 } from '@mui/material'
 import { useId, useRef } from 'react'
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form'
-import type { FileFieldConfig, TextFieldConfig } from '../../types/index.js'
+import type {
+    DateFieldConfig,
+    DateTimeFieldConfig,
+    FileFieldConfig,
+    TextFieldConfig,
+    TimeFieldConfig,
+} from '../../types/index.js'
 import { isRequired } from '../../helpers/index.js'
+import { nativeDateTimeInputTypes } from './native-date-time.js'
 
 type TextFieldRendererProps<TFieldValues extends FieldValues> = {
-    config: TextFieldConfig | FileFieldConfig
+    config:
+        TextFieldConfig | DateFieldConfig | TimeFieldConfig | DateTimeFieldConfig | FileFieldConfig
     control: Control<TFieldValues>
 }
 
@@ -174,6 +183,26 @@ export const TextFieldRenderer = <TFieldValues extends FieldValues>({
     const nativeInput = useRef<HTMLInputElement>(null)
     const picker = useRef<HTMLButtonElement>(null)
     const fileId = useId()
+    const nativeDateTimeType =
+        config.type === 'text' || config.type === 'file'
+            ? undefined
+            : nativeDateTimeInputTypes[config.type]
+    const slotProps = config.type === 'file' ? undefined : config.properties?.slotProps
+    const inputLabel = slotProps?.inputLabel
+    const dateTimeSlotProps = nativeDateTimeType
+        ? {
+              ...slotProps,
+              inputLabel: mergeSlotProps(inputLabel ?? {}, { shrink: true }),
+              // TextField derives the outline notch from object label slots only.
+              ...(typeof inputLabel === 'function' && {
+                  input: mergeSlotProps(slotProps?.input ?? {}, (state: TextFieldOwnerState) => {
+                      if (state.variant !== 'outlined') return {}
+                      const labelProps = inputLabel(state)
+                      return { notched: !('shrink' in labelProps && labelProps.shrink === false) }
+                  }),
+              }),
+          }
+        : undefined
 
     return (
         <Controller
@@ -204,6 +233,11 @@ export const TextFieldRenderer = <TFieldValues extends FieldValues>({
                               },
                           )
                         : { ...config.properties, value: value ?? '', onChange })}
+                    {...(nativeDateTimeType && {
+                        type: nativeDateTimeType,
+                        multiline: false,
+                        slotProps: dateTimeSlotProps,
+                    })}
                     {...field}
                     id={config.type === 'file' ? (config.id ?? fileId) : config.id}
                     className={config.className}
